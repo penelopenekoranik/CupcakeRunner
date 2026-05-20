@@ -41,7 +41,7 @@ public class GamePanel extends JPanel {
             public void keyPressed(java.awt.event.KeyEvent e) {
                 // Only jump if cupcake is on the ground (cupcakeY == 0)
                 if (e.getKeyCode() == java.awt.event.KeyEvent.VK_SPACE && cupcakeY == 0) {
-                    jumpVelocity = -18; // Negative = upward
+                    jumpVelocity = -22; // Negative = upward
                 }
             }
         });
@@ -87,7 +87,7 @@ public class GamePanel extends JPanel {
         if (type == TYPE_CLOUD) {
             y = 80;
         } else {
-            y = getHeight() - GROUND_HEIGHT - 30;
+            y = getHeight() - GROUND_HEIGHT - 15;
         }
         int[] newObstacle = {type, x, y};
         obstacles.add(newObstacle);
@@ -149,19 +149,6 @@ public class GamePanel extends JPanel {
         g.setColor(new Color(34, 139, 34));
         g.setStroke(new BasicStroke(2));
         g.drawLine(cherryX, cherryY, cherryX, cherryY - 8);
-        int legWidth = 6;
-        int legHeight = 15;
-        int legLeftX = x - 10;
-        int legRightX = x + 4;
-        int legPhase = (frameCount / 4) % 2;
-        g.setColor(new Color(180, 100, 50));
-        if (legPhase == 0) {
-            g.fillRect(legLeftX, wrapperBottomY - legHeight - 3, legWidth, legHeight);
-            g.fillRect(legRightX, wrapperBottomY - legHeight + 3, legWidth, legHeight);
-        } else {
-            g.fillRect(legLeftX, wrapperBottomY - legHeight + 3, legWidth, legHeight);
-            g.fillRect(legRightX, wrapperBottomY - legHeight - 3, legWidth, legHeight);
-        }
     }
 
     private void drawCherry(Graphics2D g, int x, int y) {
