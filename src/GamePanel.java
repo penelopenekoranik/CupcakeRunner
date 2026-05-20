@@ -23,6 +23,8 @@ public class GamePanel extends JPanel {
     private static final double SPEED_INCREMENT = 0.001;
     private int cupcakeY = 0;
     private int jumpVelocity = 0;
+    private boolean gameOver = false;
+    private JButton restartButton;
 
     public GamePanel() {
         setBackground(new Color(SKY_COLOR_VALUE, SKY_COLOR_VALUE, SKY_COLOR_VALUE));
@@ -39,15 +41,28 @@ public class GamePanel extends JPanel {
         addKeyListener(new java.awt.event.KeyAdapter() {
             @Override
             public void keyPressed(java.awt.event.KeyEvent e) {
-                // Only jump if cupcake is on the ground (cupcakeY == 0)
                 if (e.getKeyCode() == java.awt.event.KeyEvent.VK_SPACE && cupcakeY == 0) {
-                    jumpVelocity = -22; // Negative = upward
+                    jumpVelocity = -22;
                 }
             }
         });
+
+        // Use null layout so we can position the button manually
+        setLayout(null);
+
+        // Create the "Play Again" restart button, hidden until game over
+        restartButton = new JButton("Play Again");
+        restartButton.setFont(new Font("Arial", Font.BOLD, 20));
+        restartButton.setBounds(300, 220, 200, 50); // Centered roughly on 800x400 panel
+        restartButton.setVisible(false);
+        restartButton.addActionListener(e -> resetGame());
+        add(restartButton);
     }
 
     private void update() {
+        // Don't update if game is over
+        if (gameOver) return;
+
         for (int[] obstacle : obstacles) {
             obstacle[1] -= (int) scrollSpeed;
         }
@@ -65,19 +80,68 @@ public class GamePanel extends JPanel {
             spawnObstacle();
         }
         frameCount++;
-
-        // Gradually increase scroll speed up to MAX_SPEED
         scrollSpeed = Math.min(scrollSpeed + SPEED_INCREMENT, MAX_SPEED);
-
-        // Jump physics: apply gravity and move cupcake
-        jumpVelocity += 2; // Gravity pulls down each frame
+        jumpVelocity += 2;
         cupcakeY += jumpVelocity;
-
-        // Clamp to ground: don't let cupcake go below ground
         if (cupcakeY > 0) {
             cupcakeY = 0;
             jumpVelocity = 0;
         }
+
+        // Check for collisions between cupcake and obstacles
+        checkCollisions();
+    }
+
+    /**
+     * checkCollisions() - Checks if the cupcake overlaps any cherry obstacle.
+     * Uses simple rectangle bounding boxes. Clouds are ignored (no collision).
+     */
+    private void checkCollisions() {
+        int groundY = getHeight() - GROUND_HEIGHT;
+        int wrapperBottomY = groundY + cupcakeY;
+
+        // Cupcake bounding box: wrapper base to top of frosting, 40px wide
+        Rectangle cupcakeBox = new Rectangle(CUPCAKE_X - 20, wrapperBottomY - 110, 40, 110);
+
+        for (int[] obstacle : obstacles) {
+            int type = obstacle[0];
+            int ox = obstacle[1];
+            int oy = obstacle[2];
+
+            // Clouds don't cause collision
+            if (type == TYPE_CLOUD) continue;
+
+            Rectangle obstacleBox;
+            if (type == TYPE_SINGLE_CHERRY) {
+                // Single cherry: bounding box around one circle (radius 15)
+                obstacleBox = new Rectangle(ox - 15, oy - 15, 30, 30);
+            } else {
+                // Triple cherry: bounding box spanning all three (offset 20 each side)
+                obstacleBox = new Rectangle(ox - 35, oy - 15, 70, 30);
+            }
+
+            if (cupcakeBox.intersects(obstacleBox)) {
+                gameOver = true;
+                restartButton.setVisible(true);
+                return;
+            }
+        }
+    }
+
+    /**
+     * resetGame() - Resets all game state so the player can start over.
+     */
+    private void resetGame() {
+        gameOver = false;
+        cupcakeY = 0;
+        jumpVelocity = 0;
+        scrollSpeed = 5.0;
+        frameCount = 0;
+        obstacles.clear();
+        lastSpawnX = 700;
+        spawnObstacle();
+        restartButton.setVisible(false);
+        requestFocusInWindow(); // Return keyboard focus to panel for spacebar
     }
 
     private void spawnObstacle() {
@@ -121,6 +185,23 @@ public class GamePanel extends JPanel {
             }
         }
         drawCupcake(g2d);
+
+        // Draw Game Over overlay if game has ended
+        if (gameOver) {
+            // Semi-transparent dark overlay
+            Graphics2D g2d2 = (Graphics2D) g;
+            g2d2.setColor(new Color(0, 0, 0, 150)); // Black with ~60% opacity
+            g2d2.fillRect(0, 0, getWidth(), getHeight());
+
+            // "Game Over" text centered on screen
+            g2d2.setColor(Color.WHITE);
+            g2d2.setFont(new Font("Arial", Font.BOLD, 48));
+            FontMetrics fm = g2d2.getFontMetrics();
+            String text = "Game Over";
+            int textX = (getWidth() - fm.stringWidth(text)) / 2;
+            int textY = getHeight() / 2 - 20;
+            g2d2.drawString(text, textX, textY);
+        }
     }
 
     private void drawCupcake(Graphics2D g) {
