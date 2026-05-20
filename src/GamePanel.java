@@ -11,13 +11,18 @@ public class GamePanel extends JPanel {
     private int lastSpawnX = 700;
     private static final int GROUND_HEIGHT = 60;
     private static final int SKY_COLOR_VALUE = 200;
-    private static final int SCROLL_SPEED = 5;
     private static final int SPAWN_THRESHOLD = 400;
     private static final int CUPCAKE_X = 100;
     private static final int OBSTACLE_REMOVAL_THRESHOLD = -100;
     private static final int TYPE_SINGLE_CHERRY = 0;
     private static final int TYPE_TRIPLE_CHERRY = 1;
     private static final int TYPE_CLOUD = 2;
+
+    private double scrollSpeed = 5.0;
+    private static final double MAX_SPEED = 12.0;
+    private static final double SPEED_INCREMENT = 0.001;
+    private int cupcakeY = 0;
+    private int jumpVelocity = 0;
 
     public GamePanel() {
         setBackground(new Color(SKY_COLOR_VALUE, SKY_COLOR_VALUE, SKY_COLOR_VALUE));
@@ -30,11 +35,21 @@ public class GamePanel extends JPanel {
             repaint();
         });
         gameTimer.start();
+
+        addKeyListener(new java.awt.event.KeyAdapter() {
+            @Override
+            public void keyPressed(java.awt.event.KeyEvent e) {
+                // Only jump if cupcake is on the ground (cupcakeY == 0)
+                if (e.getKeyCode() == java.awt.event.KeyEvent.VK_SPACE && cupcakeY == 0) {
+                    jumpVelocity = -18; // Negative = upward
+                }
+            }
+        });
     }
 
     private void update() {
         for (int[] obstacle : obstacles) {
-            obstacle[1] -= SCROLL_SPEED;
+            obstacle[1] -= (int) scrollSpeed;
         }
         obstacles.removeIf(obstacle -> obstacle[1] < OBSTACLE_REMOVAL_THRESHOLD);
         if (!obstacles.isEmpty()) {
@@ -50,6 +65,19 @@ public class GamePanel extends JPanel {
             spawnObstacle();
         }
         frameCount++;
+
+        // Gradually increase scroll speed up to MAX_SPEED
+        scrollSpeed = Math.min(scrollSpeed + SPEED_INCREMENT, MAX_SPEED);
+
+        // Jump physics: apply gravity and move cupcake
+        jumpVelocity += 2; // Gravity pulls down each frame
+        cupcakeY += jumpVelocity;
+
+        // Clamp to ground: don't let cupcake go below ground
+        if (cupcakeY > 0) {
+            cupcakeY = 0;
+            jumpVelocity = 0;
+        }
     }
 
     private void spawnObstacle() {
@@ -98,7 +126,7 @@ public class GamePanel extends JPanel {
     private void drawCupcake(Graphics2D g) {
         int x = CUPCAKE_X;
         int groundY = getHeight() - GROUND_HEIGHT;
-        int wrapperBottomY = groundY - 50;
+        int wrapperBottomY = groundY + cupcakeY;
         int[] wrapperXPoints = {x - 20, x + 20, x + 15, x - 15};
         int[] wrapperYPoints = {wrapperBottomY - 40, wrapperBottomY - 40, wrapperBottomY, wrapperBottomY};
         g.setColor(new Color(180, 100, 50));
@@ -137,7 +165,7 @@ public class GamePanel extends JPanel {
     }
 
     private void drawCherry(Graphics2D g, int x, int y) {
-        g.setColor(Color.RED);
+        g.setColor(new Color(160, 20, 20));
         int radius = 15;
         g.fillOval(x - radius, y - radius, radius * 2, radius * 2);
         g.setColor(new Color(34, 139, 34));
