@@ -245,7 +245,6 @@ public class GamePanel extends JPanel {
         int offset = 20;
         drawCherry(g, x - offset, y);
         drawCherry(g, x, y);
-        drawCherry(g, x + offset, y);
     }
 
     private void drawCloud(Graphics2D g, int x, int y) {
