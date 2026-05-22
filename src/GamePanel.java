@@ -24,6 +24,8 @@ public class GamePanel extends JPanel {
     private int cupcakeY = 0;
     private int jumpVelocity = 0;
     private boolean gameOver = false;
+    private int score = 0;
+    private int highScore = 0;
     private JButton restartButton;
 
     public GamePanel() {
@@ -80,6 +82,7 @@ public class GamePanel extends JPanel {
             spawnObstacle();
         }
         frameCount++;
+        score++;
         scrollSpeed = Math.min(scrollSpeed + SPEED_INCREMENT, MAX_SPEED);
         jumpVelocity += 2;
         cupcakeY += jumpVelocity;
@@ -121,6 +124,9 @@ public class GamePanel extends JPanel {
             }
 
             if (cupcakeBox.intersects(obstacleBox)) {
+                if (score > highScore) {
+                    highScore = score;
+                }
                 gameOver = true;
                 restartButton.setVisible(true);
                 return;
@@ -137,6 +143,7 @@ public class GamePanel extends JPanel {
         jumpVelocity = 0;
         scrollSpeed = 5.0;
         frameCount = 0;
+        score = 0;
         obstacles.clear();
         lastSpawnX = 700;
         spawnObstacle();
@@ -185,7 +192,11 @@ public class GamePanel extends JPanel {
             }
         }
         drawCupcake(g2d);
+        g2d.setColor(Color.BLACK);
+        g2d.setFont(new Font("Arial", Font.BOLD, 24));
 
+        g2d.drawString("Score: " + score, 20, 40);
+        g2d.drawString("High Score: " + highScore, 20, 70);
         // Draw Game Over overlay if game has ended
         if (gameOver) {
             // Semi-transparent dark overlay
