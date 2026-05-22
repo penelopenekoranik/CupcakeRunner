@@ -19,8 +19,8 @@ public class GamePanel extends JPanel {
     private static final int TYPE_CLOUD = 2;
 
     private double scrollSpeed = 5.0;
-    private static final double MAX_SPEED = 12.0;
-    private static final double SPEED_INCREMENT = 0.001;
+    private static final double MAX_SPEED = 14.0;
+    private static final double SPEED_INCREMENT = 0.004;
     private int cupcakeY = 0;
     private int jumpVelocity = 0;
     private boolean gameOver = false;
@@ -42,7 +42,7 @@ public class GamePanel extends JPanel {
             @Override
             public void keyPressed(java.awt.event.KeyEvent e) {
                 if (e.getKeyCode() == java.awt.event.KeyEvent.VK_SPACE && cupcakeY == 0) {
-                    jumpVelocity = -22;
+                    jumpVelocity = -28;
                 }
             }
         });
